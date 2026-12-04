@@ -1,0 +1,6 @@
+[package]
+name = "restaurant-order-sytem"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
