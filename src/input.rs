@@ -27,7 +27,7 @@ impl fmt::Display for InputError {
             InputError::Io(e) => write!(f, "I/O error: {e}"),
             InputError::NotANumber(_) => write!(f, "that's not a valid number"),
             InputError::EndOfInput => write!(f, "no more input"),
-            InputError::NotOnMenu => write!(f, "Item is not on the menu"),
+            InputError::NotOnMenu => write!(f, "Item doesn't exist. Please choose from the menu."),
         }
     }
 }

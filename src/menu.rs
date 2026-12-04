@@ -5,6 +5,8 @@ pub struct Menu {
     items: Vec<MenuItem>,
 }
 
+pub const MAX_QUANTITY: u32 = 20;
+
 impl Menu {
     pub fn new() -> Self {
         Self {
@@ -52,7 +54,7 @@ impl Menu {
         &self.items
     }
 
-    pub fn find_menu(&self, id: u32) -> Option<&MenuItem> {
+    fn find_menu(&self, id: u32) -> Option<&MenuItem> {
         self.items.iter().find(|item| item.id == id)
     }
 
@@ -64,12 +66,38 @@ impl Menu {
                         return Some(item);
                     } else {
                         println!("Item {} doesn't exist. Please choose from the menu.", id);
+                        continue;
                     }
                 }
                 Err(InputError::NotANumber(_) | InputError::EndOfInput) => {
                     println!("Invalid input, please try again");
+                    continue;
                 }
                 Err(InputError::NotOnMenu | InputError::Io(_)) => {
+                    continue;
+                }
+            }
+        }
+    }
+
+    pub fn add_quantity_and_retry(&self, prompt: &str) -> Option<u32> {
+        loop {
+            match Input::read_u32(prompt) {
+                Ok(quantity) => {
+                    if quantity == 0 {
+                        println!("Quantity must be at least 1.");
+                        continue;
+                    }
+
+                    if quantity > MAX_QUANTITY {
+                        println!("Maximum quantity per item is {}.", MAX_QUANTITY);
+                        continue;
+                    }
+
+                    return Some(quantity);
+                }
+                Err(e) => {
+                    println!("Error: {}", e);
                     continue;
                 }
             }
