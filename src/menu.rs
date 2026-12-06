@@ -1,5 +1,6 @@
 use crate::input::{Input, InputError};
 use crate::item::{Category, MenuItem};
+use crate::money::format_price;
 
 pub struct Menu {
     items: Vec<MenuItem>,
@@ -117,7 +118,7 @@ impl Menu {
                 item.id,
                 item.name,
                 item.description,
-                item.format_price()
+                format_price(item.price_cents)
             );
         }
     }

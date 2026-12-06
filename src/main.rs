@@ -1,12 +1,12 @@
 mod input;
 mod item;
 mod menu;
+mod money;
 mod order;
 
 use menu::{Action, Menu};
+use money::format_price;
 use order::{Order, OrderLine};
-
-const VAT_RATE_PERCENT: u32 = 10;
 
 fn main() {
     let menu = Menu::new();
@@ -17,7 +17,7 @@ fn main() {
             if let Some(quantiy) = menu.add_quantity_and_retry("Enter item quantity: ") {
                 let line_items = OrderLine::new(item.name, item.price_cents, quantiy);
                 line_items.print_added_item();
-                println!("Line Total: {}", line_items.line_total());
+                println!("Line Total: {}", format_price(line_items.line_total()));
                 order.add_line(line_items);
             }
         }
@@ -30,7 +30,10 @@ fn main() {
 
         match action {
             Action::OrderMore => continue,
-            Action::CheckOut => break,
+            Action::CheckOut => {
+                order.print_receipt();
+                break;
+            }
         }
     }
 }

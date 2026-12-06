@@ -29,8 +29,4 @@ impl MenuItem {
             price_cents,
         }
     }
-
-    pub fn format_price(&self) -> String {
-        format!("${}.{:02}", self.price_cents / 100, self.price_cents % 100)
-    }
 }
