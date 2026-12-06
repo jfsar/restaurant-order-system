@@ -5,6 +5,11 @@ pub struct Menu {
     items: Vec<MenuItem>,
 }
 
+pub enum Action {
+    OrderMore,
+    CheckOut,
+}
+
 pub const MAX_QUANTITY: u32 = 20;
 
 impl Menu {
@@ -114,6 +119,25 @@ impl Menu {
                 item.description,
                 item.format_price()
             );
+        }
+    }
+
+    pub fn ask_user_to_order_again(&self, prompt: &str) -> Option<bool> {
+        loop {
+            match Input::read_yes_or_no_answer(prompt) {
+                Ok(answer) => match answer.to_lowercase().as_str() {
+                    "y" | "yes" => return Some(true),
+                    "n" | "no" => return Some(false),
+                    _ => {
+                        println!("Please answer yes or no.");
+                        continue;
+                    }
+                },
+                Err(e) => {
+                    println!("Error: {}", e);
+                    continue;
+                }
+            }
         }
     }
 }

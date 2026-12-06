@@ -60,6 +60,11 @@ impl Input {
         Self::parse_input_to_u32(&line)
     }
 
+    pub fn read_yes_or_no_answer(prompt: &str) -> Result<String, InputError> {
+        let answer = Self::read_line_with_prompt(prompt)?;
+        Ok(answer)
+    }
+
     pub fn read_u32_and_retry(prompt: &str) -> Result<u32, InputError> {
         loop {
             match Self::read_u32(prompt) {
