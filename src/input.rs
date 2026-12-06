@@ -1,4 +1,4 @@
-use std::fmt::{self, write};
+use std::fmt;
 use std::io::{self, Write};
 
 #[derive(Debug)]
@@ -65,6 +65,14 @@ impl Input {
         Ok(answer)
     }
 
+    pub fn parse_yes_no(s: &str) -> Option<bool> {
+        match s.trim().to_lowercase().as_str() {
+            "y" | "yes" => Some(true),
+            "n" | "no" => Some(false),
+            _ => None,
+        }
+    }
+
     pub fn read_u32_and_retry(prompt: &str) -> Result<u32, InputError> {
         loop {
             match Self::read_u32(prompt) {
@@ -75,5 +83,58 @@ impl Input {
                 Err(e) => return Err(e),
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn parses_valid_u32() {
+        assert_eq!(Input::parse_input_to_u32("3").ok(), Some(3));
+        assert_eq!(Input::parse_input_to_u32("7").ok(), Some(7));
+    }
+
+    #[test]
+    fn rejects_invalid_u32() {
+        assert!(matches!(
+            Input::parse_input_to_u32("abc"),
+            Err(InputError::NotANumber(_))
+        ));
+        assert!(matches!(
+            Input::parse_input_to_u32("-1"),
+            Err(InputError::NotANumber(_))
+        ));
+        assert!(matches!(
+            Input::parse_input_to_u32("3.2"),
+            Err(InputError::NotANumber(_))
+        ));
+        assert!(matches!(
+            Input::parse_input_to_u32(""),
+            Err(InputError::NotANumber(_))
+        ));
+    }
+
+    #[test]
+    fn parses_yes_no_answers() {
+        assert_eq!(Input::parse_yes_no("YES"), Some(true));
+        assert_eq!(Input::parse_yes_no("y"), Some(true));
+        assert_eq!(Input::parse_yes_no("Yes"), Some(true));
+        assert_eq!(Input::parse_yes_no("n"), Some(false));
+        assert_eq!(Input::parse_yes_no("No"), Some(false));
+        assert_eq!(Input::parse_yes_no("maybe"), None);
+        assert_eq!(Input::parse_yes_no(""), None);
+    }
+
+    #[test]
+    fn displays_friendly_error_messages() {
+        let not_a_number = InputError::NotANumber("abc".parse::<u32>().unwrap_err());
+        assert_eq!(not_a_number.to_string(), "that's not a valid number");
+        assert_eq!(InputError::EndOfInput.to_string(), "no more input");
+        assert_eq!(
+            InputError::NotOnMenu.to_string(),
+            "Item doesn't exist. Please choose from the menu."
+        );
     }
 }
