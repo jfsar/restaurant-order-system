@@ -9,24 +9,7 @@ pub struct MenuItem {
     pub id: u32,
     pub name: &'static str,
     pub description: &'static str,
+    #[allow(dead_code)]
     pub category: Category,
     pub price_cents: u32,
-}
-
-impl MenuItem {
-    pub fn new(
-        id: u32,
-        name: &'static str,
-        description: &'static str,
-        category: Category,
-        price_cents: u32,
-    ) -> Self {
-        Self {
-            id,
-            name,
-            description,
-            category,
-            price_cents,
-        }
-    }
 }

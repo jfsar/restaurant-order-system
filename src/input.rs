@@ -5,7 +5,6 @@ use std::io::{self, Write};
 pub enum InputError {
     NotANumber(std::num::ParseIntError),
     EndOfInput,
-    NotOnMenu,
     Io(io::Error),
 }
 
@@ -27,12 +26,19 @@ impl fmt::Display for InputError {
             InputError::Io(e) => write!(f, "I/O error: {e}"),
             InputError::NotANumber(_) => write!(f, "that's not a valid number"),
             InputError::EndOfInput => write!(f, "no more input"),
-            InputError::NotOnMenu => write!(f, "Item doesn't exist. Please choose from the menu."),
         }
     }
 }
 
-impl std::error::Error for InputError {}
+impl std::error::Error for InputError {
+    fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
+        match self {
+            InputError::NotANumber(e) => Some(e),
+            InputError::Io(e) => Some(e),
+            InputError::EndOfInput => None,
+        }
+    }
+}
 
 pub struct Input;
 
@@ -70,18 +76,6 @@ impl Input {
             "y" | "yes" => Some(true),
             "n" | "no" => Some(false),
             _ => None,
-        }
-    }
-
-    pub fn read_u32_and_retry(prompt: &str) -> Result<u32, InputError> {
-        loop {
-            match Self::read_u32(prompt) {
-                Ok(n) => return Ok(n),
-                Err(InputError::NotANumber(_)) => {
-                    println!("Please enter a whole number.");
-                }
-                Err(e) => return Err(e),
-            }
         }
     }
 }
@@ -132,9 +126,5 @@ mod tests {
         let not_a_number = InputError::NotANumber("abc".parse::<u32>().unwrap_err());
         assert_eq!(not_a_number.to_string(), "that's not a valid number");
         assert_eq!(InputError::EndOfInput.to_string(), "no more input");
-        assert_eq!(
-            InputError::NotOnMenu.to_string(),
-            "Item doesn't exist. Please choose from the menu."
-        );
     }
 }

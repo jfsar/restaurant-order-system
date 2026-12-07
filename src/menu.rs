@@ -77,7 +77,7 @@ impl Menu {
     }
 
     fn find_menu(&self, id: u32) -> Option<&MenuItem> {
-        self.items.iter().find(|item| item.id == id)
+        self.items().iter().find(|item| item.id == id)
     }
 
     pub fn find_menu_and_retry(&self, prompt: &str) -> Result<&MenuItem, InputError> {
@@ -138,15 +138,13 @@ impl Menu {
 
     pub fn ask_user_to_order_again(&self, prompt: &str) -> Result<bool, InputError> {
         loop {
-            match Input::read_yes_or_no_answer(prompt) {
-                Ok(answer) => match Input::parse_yes_no(&answer) {
-                    Some(answer) => return Ok(answer),
-                    None => {
-                        println!("Please answer yes or no.");
-                        continue;
-                    }
-                },
-                Err(e) => return Err(e),
+            let answer = Input::read_yes_or_no_answer(prompt)?;
+            match Input::parse_yes_no(&answer) {
+                Some(answer) => return Ok(answer),
+                None => {
+                    println!("Please answer yes or no.");
+                    continue;
+                }
             }
         }
     }
